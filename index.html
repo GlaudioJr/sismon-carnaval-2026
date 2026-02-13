@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACI-PMRN - Monitoramento Carnaval 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Animação de pulso para status */
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .status-pulse {
+            animation: pulse-red 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-800 border-b border-gray-700 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 relative group">
+                        <!-- BRASÃO -->
+                        <!-- Dica: Substitua 'brasao.png' pelo arquivo real na pasta do GitHub se tiver -->
+                        <div class="h-14 w-14 rounded-full bg-gray-700 border-2 border-yellow-500 flex items-center justify-center overflow-hidden shadow-lg shadow-yellow-500/20">
+                            <i class="fas fa-shield-alt text-3xl text-yellow-500"></i>
+                        </div>
+                    </div>
+                    <div class="ml-3">
+                        <h1 class="text-lg md:text-xl font-bold text-white tracking-wider leading-tight">
+                            ACI-PMRN
+                            <div class="text-yellow-500 text-sm font-normal">CARNAVAL 2026</div>
+                        </h1>
+                    </div>
+                </div>
+                
+                <!-- Status da Conexão -->
+                <div class="flex flex-col items-end">
+                    <div id="connectionStatus" class="flex items-center space-x-2 px-3 py-1 rounded-full bg-gray-700 border border-gray-600 text-gray-300 text-xs font-semibold transition-colors duration-300">
+                        <div class="w-2 h-2 rounded-full bg-gray-400"></div>
+                        <span>AGUARDANDO...</span>
+                    </div>
+                    <div class="text-[10px] text-gray-500 mt-1" id="systemMode">
+                        Modo: Inicializando
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header Section -->
+        <div class="mb-6 p-4 bg-gray-800/50 rounded-lg border-l-4 border-blue-500">
+            <h2 class="text-xl font-bold mb-1 text-white">Registro de Ocorrência (RO-INT)</h2>
+            <p class="text-gray-400 text-sm">Preencha os dados com precisão. O envio é imediato para o CICC.</p>
+        </div>
+
+        <form id="incidentForm" class="space-y-6">
+            
+            <!-- Seção 1: Tempo e Espaço -->
+            <div class="glass-panel rounded-xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                <h3 class="text-lg font-semibold text-blue-400 mb-4 flex items-center">
+                    <i class="far fa-clock mr-2"></i>Contexto Operacional
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Data da Ocorrência *</label>
+                        <input type="date" id="date" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Hora Aproximada *</label>
+                        <input type="time" id="time" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Município / Polo Principal *</label>
+                        <select id="city" onchange="updateSubLocations()" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="">Selecione...</option>
+                            <option value="Natal">Natal (Capital)</option>
+                            <option value="Parnamirim">Parnamirim (Pirangi)</option>
+                            <option value="Caico">Caicó (Seridó)</option>
+                            <option value="Macau">Macau (Costa Branca)</option>
+                            <option value="Apodi">Apodi (Oeste)</option>
+                            <option value="Touros">Touros (Litoral Norte)</option>
+                            <option value="Tibau">Tibau (Costa Branca)</option>
+                            <option value="SantaCruz">Santa Cruz</option>
+                            <option value="CurraisNovos">Currais Novos</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Local Específico *</label>
+                        <select id="subLocation" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-blue-500 outline-none transition disabled:opacity-50" disabled>
+                            <option value="">Selecione o Município...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 2: Classificação -->
+            <div class="glass-panel rounded-xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-yellow-500"></div>
+                <h3 class="text-lg font-semibold text-yellow-400 mb-4 flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Tipificação
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Natureza do Fato *</label>
+                        <select id="incidentType" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-yellow-500 outline-none transition">
+                            <option value="">Selecione a Natureza...</option>
+                            <optgroup label="Crimes Patrimoniais">
+                                <option value="Furto Celular">Furto de Celular (Arrastão)</option>
+                                <option value="Furto Veiculo">Furto de Veículo</option>
+                                <option value="Roubo Pessoa">Roubo a Transeunte (com ameaça)</option>
+                            </optgroup>
+                            <optgroup label="Ordem Pública">
+                                <option value="Vias de Fato">Briga / Vias de Fato</option>
+                                <option value="Lesao Corporal">Lesão Corporal</option>
+                                <option value="Importunacao Sexual">Importunação Sexual</option>
+                                <option value="Trafico">Tráfico / Uso de Drogas</option>
+                                <option value="Arma de Fogo">Porte de Arma</option>
+                            </optgroup>
+                            <optgroup label="Assistenciais / Adm">
+                                <option value="Coma Alcoolico">Coma Alcoólico</option>
+                                <option value="Crianca Perdida">Criança Perdida</option>
+                                <option value="Tumulto">Tumulto (Sem Crime)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Severidade</label>
+                        <div class="flex space-x-4 mt-2 bg-gray-800 p-2 rounded-lg">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="severity" value="Baixa" class="form-radio text-green-500 focus:ring-green-500">
+                                <span class="ml-2 text-sm text-green-400">Baixa</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="severity" value="Media" class="form-radio text-yellow-500 focus:ring-yellow-500" checked>
+                                <span class="ml-2 text-sm text-yellow-400">Média</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="severity" value="Alta" class="form-radio text-red-500 focus:ring-red-500">
+                                <span class="ml-2 text-sm text-red-400 font-bold">Alta</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Envolvidos (Qtd)</label>
+                        <input type="number" id="peopleCount" min="1" placeholder="Ex: 1" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-yellow-500 outline-none transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 3: Descrição -->
+            <div class="glass-panel rounded-xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-purple-500"></div>
+                <h3 class="text-lg font-semibold text-purple-400 mb-4 flex items-center">
+                    <i class="fas fa-file-alt mr-2"></i>Inteligência
+                </h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Relato Sintético (Modus Operandi) *</label>
+                        <textarea id="description" rows="3" required placeholder="Ex: Suspeito de camisa verde subtraiu celular e correu para a multidão..." class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Desfecho</label>
+                            <select id="outcome" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition">
+                                <option value="Resolvido no Local">Resolvido no Local</option>
+                                <option value="Encaminhado DP">Encaminhado DP</option>
+                                <option value="Encaminhado Hospital">Encaminhado Hospital</option>
+                                <option value="Evadiu-se">Suspeito Fugiu</option>
+                                <option value="Nao se Aplica">Não se Aplica</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Órgão Atuante</label>
+                            <input type="text" list="orgs" id="responder" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition">
+                            <datalist id="orgs">
+                                <option value="PMRN">
+                                <option value="PCRN">
+                                <option value="Guarda Municipal">
+                                <option value="SAMU">
+                            </datalist>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões -->
+            <div class="flex items-center justify-end space-x-4 pt-4">
+                <button type="button" onclick="resetForm()" class="px-6 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition">
+                    Limpar
+                </button>
+                <button type="submit" id="submitBtn" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5 flex items-center">
+                    <i class="fas fa-save mr-2"></i>REGISTRAR
+                </button>
+            </div>
+
+        </form>
+
+        <!-- Tabela de Monitoramento -->
+        <div class="mt-12 mb-20">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                <h3 class="text-xl font-bold text-gray-300"><i class="fas fa-satellite-dish mr-2"></i>Monitoramento Ao Vivo</h3>
+                <span class="text-xs bg-gray-700 px-2 py-1 rounded text-gray-400" id="totalCount">0 Ocorrências</span>
+            </div>
+            
+            <div class="overflow-x-auto rounded-lg border border-gray-700 shadow-lg max-h-[400px] overflow-y-auto bg-gray-800">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead class="bg-gray-900 sticky top-0 z-10">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Hora</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Local</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Natureza</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody" class="divide-y divide-gray-700">
+                        <!-- Linhas serão inseridas aqui -->
+                    </tbody>
+                </table>
+            </div>
+             <div class="mt-4 text-right">
+                <button onclick="downloadCSV()" class="text-sm text-blue-400 hover:text-blue-300 underline cursor-pointer font-semibold">
+                    <i class="fas fa-file-csv mr-1"></i> Baixar Relatório Estatístico
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Scripts de Lógica e Banco de Dados -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+
+        // =========================================================================
+        // CONFIGURAÇÃO DO SISTEMA (ATENÇÃO AQUI)
+        // =========================================================================
+        
+        // 1. MODO DEMONSTRAÇÃO (LOCAL): Deixe como está para testar agora.
+        // 2. MODO EQUIPE (NUVEM): Cole suas chaves do Firebase dentro das aspas abaixo.
+        // Se as chaves estiverem vazias, o sistema usará o Modo Local automaticamente.
+        
+        const firebaseConfig = {
+            apiKey: "",        // Cole aqui sua apiKey
+            authDomain: "",    // Cole aqui seu authDomain
+            projectId: "",     // Cole aqui seu projectId
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        // Variáveis de Estado
+        let db = null;
+        let auth = null;
+        let user = null;
+        let isOnline = false;
+        let localData = []; // Para modo local
+
+        // Inicialização
+        async function initSystem() {
+            const hasConfig = firebaseConfig.apiKey && firebaseConfig.apiKey.length > 5;
+            
+            if (hasConfig) {
+                // INICIA MODO NUVEM (FIREBASE)
+                try {
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    
+                    document.getElementById('systemMode').textContent = "Modo: Conectado (Nuvem)";
+                    document.getElementById('systemMode').classList.add("text-green-500");
+                    
+                    // Autenticação Anônima
+                    await signInAnonymously(auth);
+                    
+                    onAuthStateChanged(auth, (u) => {
+                        if (u) {
+                            user = u;
+                            updateStatus(true);
+                            setupRealtimeListener();
+                        }
+                    });
+                    isOnline = true;
+                } catch (e) {
+                    console.error("Erro Firebase:", e);
+                    alert("Erro na conexão com nuvem. Ativando modo local de contingência.");
+                    initLocalMode();
+                }
+            } else {
+                // INICIA MODO LOCAL (CONTINGÊNCIA/DEMO)
+                initLocalMode();
+            }
+        }
+
+        function initLocalMode() {
+            isOnline = false;
+            document.getElementById('systemMode').textContent = "Modo: Local (Sem Sync)";
+            document.getElementById('systemMode').classList.add("text-yellow-500");
+            updateStatus(false);
+            
+            // Carregar dados salvos no navegador
+            const saved = localStorage.getItem('sismon_logs');
+            if (saved) {
+                localData = JSON.parse(saved);
+                renderTable(localData);
+            }
+        }
+
+        function updateStatus(online) {
+            const el = document.getElementById('connectionStatus');
+            const dot = el.querySelector('div');
+            const text = el.querySelector('span');
+            
+            if (online) {
+                el.className = "flex items-center space-x-2 px-3 py-1 rounded-full bg-green-900/50 border border-green-700 text-green-200 text-xs font-semibold";
+                dot.className = "w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_#22c55e]";
+                text.textContent = "ONLINE";
+            } else {
+                el.className = "flex items-center space-x-2 px-3 py-1 rounded-full bg-yellow-900/50 border border-yellow-700 text-yellow-200 text-xs font-semibold";
+                dot.className = "w-2 h-2 rounded-full bg-yellow-500";
+                text.textContent = "LOCAL";
+            }
+        }
+
+        // Listener (Ouvido) do Banco de Dados
+        function setupRealtimeListener() {
+            const q = query(collection(db, "ocorrencias"), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderTable(docs);
+            });
+        }
+
+        // Renderização da Tabela
+        function renderTable(data) {
+            const tbody = document.getElementById("logsTableBody");
+            document.getElementById("totalCount").textContent = `${data.length} Registros`;
+            
+            // Salvar no window para exportação CSV
+            window.currentData = data; 
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">Sem registros ainda.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            data.forEach(item => {
+                let badgeColor = item.severity === 'Alta' ? 'bg-red-900 text-red-200' : 
+                                 item.severity === 'Media' ? 'bg-yellow-900 text-yellow-200' : 
+                                 'bg-green-900 text-green-200';
+                
+                html += `
+                    <tr class="hover:bg-gray-700 transition-colors border-b border-gray-800">
+                        <td class="px-4 py-3 text-sm text-gray-300 whitespace-nowrap">${item.time}</td>
+                        <td class="px-4 py-3 text-sm text-gray-300">
+                            <div class="font-bold text-white">${item.city}</div>
+                            <div class="text-[10px] text-gray-500">${item.subLocation}</div>
+                        </td>
+                        <td class="px-4 py-3 text-sm">
+                            <div class="text-white">${item.type}</div>
+                            <span class="inline-flex text-[10px] font-semibold rounded-full px-2 ${badgeColor}">${item.severity}</span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-400">
+                           ${item.outcome === 'Encaminhado DP' ? '<i class="fas fa-gavel text-blue-400"></i>' : 
+                             item.outcome === 'Encaminhado Hospital' ? '<i class="fas fa-ambulance text-red-400"></i>' : 
+                             '<i class="fas fa-check text-green-500"></i>'}
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Envio do Formulário
+        document.getElementById("incidentForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("submitBtn");
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+
+            const formData = {
+                date: document.getElementById("date").value,
+                time: document.getElementById("time").value,
+                city: document.getElementById("city").value,
+                subLocation: document.getElementById("subLocation").value,
+                type: document.getElementById("incidentType").value,
+                severity: document.querySelector('input[name="severity"]:checked').value,
+                peopleCount: document.getElementById("peopleCount").value,
+                description: document.getElementById("description").value,
+                outcome: document.getElementById("outcome").value,
+                responder: document.getElementById("responder").value,
+                timestamp: isOnline ? serverTimestamp() : new Date().toISOString()
+            };
+
+            try {
+                if (isOnline) {
+                    await addDoc(collection(db, "ocorrencias"), formData);
+                } else {
+                    // Salvar Localmente
+                    localData.unshift(formData); // Adiciona no topo
+                    localStorage.setItem('sismon_logs', JSON.stringify(localData));
+                    renderTable(localData);
+                }
+                
+                // Resetar Form (mantendo data/local)
+                document.getElementById("incidentType").value = "";
+                document.getElementById("description").value = "";
+                document.getElementById("peopleCount").value = "";
+                
+                alert("Ocorrência Registrada com Sucesso!");
+            } catch (error) {
+                console.error(error);
+                alert("Erro ao registrar.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+
+        // Inicializar
+        initSystem();
+    </script>
+
+    <!-- Script de Lógica de Interface (Locations e CSV) -->
+    <script>
+        // Dados dos Polos do RN
+        const rnLocations = {
+            "Natal": ["Polo Ponta Negra", "Polo Petrópolis", "Polo Redinha", "Polo Centro Histórico", "Polo Rocas", "Polo Nazaré", "Via Costeira"],
+            "Parnamirim": ["Pirangi do Norte", "Pium", "Cotovelo", "Cohabinal"],
+            "Caico": ["Ilha de Sant'Ana", "Corredor da Folia", "Clube Pingo D'Água"],
+            "Macau": ["Praça da Conceição", "Mela-Mela", "Praia de Camapum"],
+            "Apodi": ["Arena da Folia", "Barragem"],
+            "Touros": ["Arena da Folia", "Praia"],
+            "Tibau": ["Arena Tibau", "Praia das Emanuelas"],
+            "SantaCruz": ["Pátio da Matriz", "Vila de Todos"],
+            "CurraisNovos": ["Largo do Tungstênio", "Aero Clube"]
+        };
+
+        // Atualizar locais ao selecionar cidade
+        window.updateSubLocations = function() {
+            const city = document.getElementById("city").value;
+            const sub = document.getElementById("subLocation");
+            sub.innerHTML = '<option value="">Selecione...</option>';
+            
+            if (city && rnLocations[city]) {
+                sub.disabled = false;
+                rnLocations[city].forEach(loc => {
+                    const opt = document.createElement("option");
+                    opt.value = loc;
+                    opt.textContent = loc;
+                    sub.appendChild(opt);
+                });
+            } else {
+                sub.disabled = true;
+            }
+        };
+
+        // Resetar
+        window.resetForm = function() {
+            if(confirm("Deseja limpar o formulário?")) {
+                document.getElementById("incidentForm").reset();
+                window.updateSubLocations();
+            }
+        };
+
+        // Inicializar Data/Hora
+        const now = new Date();
+        document.getElementById('date').valueAsDate = now;
+        document.getElementById('time').value = now.toTimeString().substring(0,5);
+
+        // Exportar CSV
+        window.downloadCSV = function() {
+            const data = window.currentData || [];
+            if (!data.length) return alert("Nada para exportar.");
+            
+            const headers = ["Data", "Hora", "Cidade", "Local", "Natureza", "Severidade", "Descricao", "Desfecho"];
+            const rows = data.map(row => 
+                `${row.date},${row.time},${row.city},${row.subLocation},${row.type},${row.severity},"${row.description}","${row.outcome}"`
+            );
+            
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "relatorio_sismon_carnaval.csv");
+            document.body.appendChild(link);
+            link.click();
+        };
+    </script>
+</body>
+</html>
